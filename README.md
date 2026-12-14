@@ -1,81 +1,46 @@
-# NVST-Apex & Zenith: Robust Normality Baselines and Allostatic Load Analysis
+# NVST-Apex & Zenith: Normotensive Baselines and Vascular Allostatic Load Analysis
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![Scikit-Learn](https://img.shields.io/badge/scikit--learn-1.0+-orange.svg)](https://scikit-learn.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Track: Domain Application](https://img.shields.io/badge/Track-Computational%20Pathology%20Domain-1D6FA5.svg)](docs/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-This repository implements the statistical and feature extraction modules of the **Neuro-Vascular Symbiotic Transformer (NVST)** framework, specifically:
-1. **NVST-Apex**: Establishes a robust healthy control baseline in feature space, enabling automated anomaly detection via Mahalanobis distance.
-2. **NVST-Zenith**: Extracts a comprehensive 20-feature profile (10 geometric, 10 texture) from bilateral carotid ultrasound scans and fits a Minimum Covariance Determinant (MCD) estimator to identify unilateral remodeling and structural-metabolic mismatch.
-
-Unlike direct classification approaches, these models establish **what is normal** using healthy control cohorts and evaluate how far a patient deviates (their Allostatic Load).
+> **Project Architecture vs. Domain Mapping**: This repository represents the **Computational Pathology Domain Application** track of the NVST framework, applying unsupervised statistical allostasis modeling (`NVST-Apex` and `NVST-Zenith`) to the multi-center CUBS carotid ultrasound cohort while strictly excluding blood pressure from distance inputs to break analytical circularity. For the core deep neural transformer architectures, see [carotid-ultrasound-deep-fusion](https://github.com/Runtime-Slayers/carotid-ultrasound-deep-fusion).
 
 ---
 
-## 🔬 Core Algorithms & Mathematical Foundations
+## Domain Pipeline Overview
 
-### 1. Handcrafted Vascular Feature Extraction (20 Channels)
-Each ultrasound image is processed using Frangi vesselness filters, gray-level co-occurrence matrices (GLCM), and contours to extract:
-* **Geometric Descriptors**: Vessel Density, Fractal Dimension, Tortuosity Index, Perimeter-to-Area Ratio, Convex Hull Solidity, Euler Characteristic, Mean Vessel Width, Intensity Flux, Canny Edge Density, and Connected Component Count.
-* **Texture Descriptors**: GLCM Contrast, GLCM Homogeneity, GLCM Energy, GLCM Correlation, GLCM Angular Second Moment (ASM), Histogram Entropy, intensity Skewness, intensity Kurtosis, mean, and standard deviation.
-
-### 2. Robust Baseline Estimation (MinCovDet)
-To prevent outlier skew from undiagnosed individuals in a "healthy" cohort, the system uses the **Minimum Covariance Determinant (MCD)** estimator. It fits a robust location vector $\hat{\mu}$ and covariance matrix $\hat{\Sigma}$ on the $N$-sample training set:
-$$\hat{\mu}_{MCD}, \hat{\Sigma}_{MCD} = \text{MCD}(X_{healthy})$$
-
-### 3. Allostatic Gap / Anomaly Deviation
-A patient's combined visual-tabular feature vector $x$ is compared to the MCD normality baseline using the **Mahalanobis Distance ($D_M$)**:
-$$D_M(x) = \sqrt{(x - \hat{\mu})^T \hat{\Sigma}^{-1} (x - \hat{\mu})}$$
-* **$D_M < \text{Threshold}$**: Normal adaptive state.
-* **$D_M \ge \text{Threshold}$**: Elevated Allostatic Load (vascular damage or metabolic mismatch).
+1. **`NVST_Apex_Normality_Baseline.ipynb`**: Lightweight multimodal baseline with 5 handcrafted vascular biomarkers (`HandcraftedEngine`) and PCA-regularized normotensive Mahalanobis deviation scoring.
+2. **`NVST_Zenith_Bilateral_Anomaly_Detector.ipynb`**: Full 20-feature (`10` geometric + `10` GLCM/intensity texture) bilateral carotid extractor (`AdvancedVascularExtractor`) paired with 9 non-circular clinical biomarkers (`BMI`, `Glucose`, `Tchol`, `HDL`, `LDL`, `Trigl`, `Creat`, `Apoa1`, `ApoB`) and normotensive-calibrated FastMCD/LedoitWolf covariance estimation.
 
 ---
 
-## 📁 Repository Structure
-
-```
-.
-├── LICENSE
-├── README.md
-├── requirements.txt
-├── NVST_Apex_Normality_Baseline.ipynb
-└── NVST_Zenith_Bilateral_Anomaly_Detector.ipynb
-```
+## Key Code Rectifications Applied
+- **Fixed `NVST-Apex` $N \le 96 < p=256$ Covariance Singularity**: Added normotensive-only (`Hypertension == 0`) filtering, `StandardScaler` + `PCA` (`n_components <= 16`), and lightweight warm-up training so `MinCovDet` no longer falls back silently to `np.eye(256)`.
+- **Fixed BGR vs. RGB & Frangi Scaling Mismatches**: Unified `BGR2RGB` conversion across both baseline construction and patient inference, and normalized grayscale to `[0.0, 1.0]` float before `skimage.filters.frangi()`.
+- **Separated 20-D Imaging vs. 29-D Joint Covariances**: Eliminated zero-filled clinical distortion in image-only mode by maintaining a dedicated standardized 20-D marginal image covariance alongside the 29-D joint covariance.
+- **Fixed Tortuosity, Fractal Log-Zero, & Center Bias**: Replaced sorted row-index `np.diff` tortuosity with gradient-angle dispersion, removed the `i > 400` cutoff that skipped Pisa subjects, clamped `sqrt(max(0.0, d^2))`, and replaced arbitrary thresholds with theoretical $\chi^2_{p, 0.99}$ cutoffs.
 
 ---
 
-## 🛠️ Setup & Configuration
+## Stage-by-Stage Technical Documentation (`docs/`)
 
-Install the required scientific packages:
+| Stage | PDF Document | Scope |
+|---|---|---|
+| **Stage 01** | [Stage_01_CUBS_Physical_Calibration_and_Healthy_Cohort_Grounding.pdf](docs/Stage_01_CUBS_Physical_Calibration_and_Healthy_Cohort_Grounding.pdf) | Zero-BP circularity, normotensive baseline cohort, CUBS CSV/CF grounding |
+| **Stage 02** | [Stage_02_20_Channel_Vascular_Morphological_and_Texture_Extraction.pdf](docs/Stage_02_20_Channel_Vascular_Morphological_and_Texture_Extraction.pdf) | 10 geometric + 10 GLCM texture features, RGB & Frangi scaling fixes |
+| **Stage 03** | [Stage_03_Robust_FastMCD_Normality_Baseline_and_Mahalanobis_Allostasis.pdf](docs/Stage_03_Robust_FastMCD_Normality_Baseline_and_Mahalanobis_Allostasis.pdf) | PCA+MCD regularization, 20-D vs 29-D covariance separation, $\chi^2$ cutoffs |
+| **Stage 04** | [Stage_04_Bilateral_Symmetry_Diagnostics_and_Clinical_Report_Interpretation.pdf](docs/Stage_04_Bilateral_Symmetry_Diagnostics_and_Clinical_Report_Interpretation.pdf) | Standardized bilateral asymmetry (`L` vs `R`), feature deviation flags |
+
+---
+
+## Installation & Execution
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### Dataset Structure
-The scripts expect access to the **ClinicalDatabase-CUBS.csv** and raw TIFF images under:
-```
-.
-├── ClinicalDatabase-CUBS.csv
-└── IMAGES/
-    ├── clin_0001_L.tiff
-    ├── clin_0001_R.tiff
-    └── ...
-```
+Configure `NVST_CSV_PATH` and `NVST_IMG_DIR` (or place CUBS data under `./DATASET_CUBS/`). Without local data, scripts execute a verified synthetic `DEMO_MODE` smoke check.
 
----
-
-## 🚀 Execution
-
-- **`NVST_Apex_Normality_Baseline.ipynb`**: Fuses image embeddings, extracts a healthy cluster, fits the covariance matrix, and evaluates patients dynamically.
-- **`NVST_Zenith_Bilateral_Anomaly_Detector.ipynb`**: Performs bilateral symmetry comparisons (calculating $L \approx R$ scaling laws) and outputs diagnostic reports comparing left and right carotid arteries.
-
----
-
-## 📄 References & Citation
-For clinical context and dataset usage, please cite:
-```text
-Meiburger, Kristen M. et al, "Carotid Ultrasound Boundary Study (CUBS): an open multi-center analysis of computerized intima-media thickness measurement systems and their clinical impact", Ultrasound in Medicine and Biology, 2021.
-```
-
-## ⚖️ License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## License
+Licensed under the **MIT License** — see [LICENSE](LICENSE) and [SECURITY.md](SECURITY.md).
