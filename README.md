@@ -1,5 +1,25 @@
 # NVST-Apex & Zenith: Normotensive Baselines and Vascular Allostatic Load Analysis
 
+<!-- STANDARDS_BADGES_START -->
+[![CI](https://github.com/Runtime-Slayers/vascular-allostatic-load-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/Runtime-Slayers/vascular-allostatic-load-analysis/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Runtime-Slayers/vascular-allostatic-load-analysis/actions/workflows/codeql.yml/badge.svg)](https://github.com/Runtime-Slayers/vascular-allostatic-load-analysis/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Runtime-Slayers/vascular-allostatic-load-analysis/badge)](https://scorecard.dev/viewer/?uri=github.com/Runtime-Slayers/vascular-allostatic-load-analysis)
+[![fair-software.eu (3/5)](https://img.shields.io/badge/fair--software.eu-%E2%97%8F%20%20%E2%97%8F%20%20%E2%97%8B%20%20%E2%97%8F%20%20%E2%97%8B-yellow)](https://fair-software.eu)
+[![REUSE status](https://api.reuse.software/badge/github.com/Runtime-Slayers/vascular-allostatic-load-analysis)](https://api.reuse.software/info/github.com/Runtime-Slayers/vascular-allostatic-load-analysis)
+[![codecov](https://codecov.io/gh/Runtime-Slayers/vascular-allostatic-load-analysis/graph/badge.svg)](https://codecov.io/gh/Runtime-Slayers/vascular-allostatic-load-analysis)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Runtime-Slayers/vascular-allostatic-load-analysis/blob/main/NVST_Apex_Normality_Baseline.ipynb)
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/Runtime-Slayers/vascular-allostatic-load-analysis/HEAD)
+<!-- ZENODO_DOI_BADGE -->
+<!-- SWHID_BADGE -->
+<!-- RRID_BADGE -->
+<!-- BIOTOOLS_BADGE -->
+<!-- OSF_BADGE -->
+<!-- OPENSSF_BEST_PRACTICES_BADGE -->
+<!-- READTHEDOCS_BADGE -->
+<!-- PREPRINT_OR_JOSS_BADGE -->
+<!-- STANDARDS_BADGES_END -->
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Track: Domain Application](https://img.shields.io/badge/Track-Computational%20Pathology%20Domain-1D6FA5.svg)](docs/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
